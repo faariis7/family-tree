@@ -1,0 +1,40 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model FamilyMember {
+  id          String   @id @default(cuid())
+  firstName   String
+  lastName    String
+  gender      String?  // "male", "female", "other"
+  birthDate   String?
+  deathDate   String?
+  photoUrl    String?
+  notes       String?
+  isRoot      Boolean  @default(false) // Is this a root ancestor?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  // Self-referential relationships for family tree
+  fatherId   String?
+  motherId   String?
+  spouseId   String?
+
+  // Relations
+  father     FamilyMember?  @relation("ParentChild", fields: [fatherId], references: [id], onDelete: SetNull)
+  mother     FamilyMember?  @relation("ParentChild2", fields: [motherId], references: [id], onDelete: SetNull)
+  spouse     FamilyMember?  @relation("Spouses", fields: [spouseId], references: [id], onDelete: SetNull)
+
+  // Reverse relations
+  childrenAsFather FamilyMember[] @relation("ParentChild")
+  childrenAsMother FamilyMember[] @relation("ParentChild2")
+  spouseOf         FamilyMember[] @relation("Spouses")
+}
